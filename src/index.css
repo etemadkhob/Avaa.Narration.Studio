@@ -1,0 +1,225 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root,
+  :root[data-theme="daylight"] {
+    --studio-canvas: #f8fafc;
+    --studio-surface: #ffffff;
+    --studio-surface-muted: #f1f5f9;
+    --studio-border: #e2e8f0;
+    --studio-border-subtle: #f1f5f9;
+    --studio-ink: #0f172a;
+    --studio-ink-muted: #475569;
+    --studio-ink-subtle: #64748b;
+    --studio-accent: #0284c7;
+    --studio-accent-hover: #0369a1;
+    --studio-accent-soft: #e0f2fe;
+    --studio-accent-ink: #0c4a6e;
+    --highlight-emphasis-bg: rgba(245, 158, 11, 0.22);
+    --highlight-emphasis-ink: #92400e;
+    --highlight-emphasis-line: rgba(217, 119, 6, 0.72);
+    --highlight-pause-bg: rgba(14, 165, 233, 0.16);
+    --highlight-pause-ink: #075985;
+    --highlight-pause-line: rgba(2, 132, 199, 0.68);
+    font-family: "Vazirmatn", "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  }
+
+  :root[data-theme="midnight"] {
+    --studio-canvas: #090d16;
+    --studio-surface: #111827;
+    --studio-surface-muted: #1e293b;
+    --studio-border: #1f2937;
+    --studio-border-subtle: #182030;
+    --studio-ink: #f8fafc;
+    --studio-ink-muted: #cbd5e1;
+    --studio-ink-subtle: #94a3b8;
+    --studio-accent: #0284c7;
+    --studio-accent-hover: #0ea5e9;
+    --studio-accent-soft: rgba(14, 165, 233, 0.14);
+    --studio-accent-ink: #bae6fd;
+    --highlight-emphasis-bg: rgba(245, 158, 11, 0.24);
+    --highlight-emphasis-ink: #fcd34d;
+    --highlight-emphasis-line: rgba(251, 191, 36, 0.72);
+    --highlight-pause-bg: rgba(56, 189, 248, 0.20);
+    --highlight-pause-ink: #7dd3fc;
+    --highlight-pause-line: rgba(56, 189, 248, 0.72);
+  }
+
+  :root[data-theme="editorial"] {
+    --studio-canvas: #faf8f5;
+    --studio-surface: #ffffff;
+    --studio-surface-muted: #f3efe8;
+    --studio-border: #e6dfd5;
+    --studio-border-subtle: #f1ece4;
+    --studio-ink: #1c1917;
+    --studio-ink-muted: #57534e;
+    --studio-ink-subtle: #78716c;
+    --studio-accent: #0f766e;
+    --studio-accent-hover: #115e59;
+    --studio-accent-soft: #ccfbf1;
+    --studio-accent-ink: #134e4a;
+    --highlight-emphasis-bg: rgba(217, 119, 6, 0.20);
+    --highlight-emphasis-ink: #92400e;
+    --highlight-emphasis-line: rgba(180, 83, 9, 0.7);
+    --highlight-pause-bg: rgba(15, 118, 110, 0.16);
+    --highlight-pause-ink: #115e59;
+    --highlight-pause-line: rgba(15, 118, 110, 0.65);
+  }
+
+  :root[data-theme="graphite"] {
+    --studio-canvas: #131417;
+    --studio-surface: #1c1e23;
+    --studio-surface-muted: #262930;
+    --studio-border: #2e323b;
+    --studio-border-subtle: #24272e;
+    --studio-ink: #f4f4f5;
+    --studio-ink-muted: #d4d4d8;
+    --studio-ink-subtle: #a1a1aa;
+    --studio-accent: #d97706;
+    --studio-accent-hover: #f59e0b;
+    --studio-accent-soft: rgba(245, 158, 11, 0.14);
+    --studio-accent-ink: #fde68a;
+    --highlight-emphasis-bg: rgba(245, 158, 11, 0.26);
+    --highlight-emphasis-ink: #fde68a;
+    --highlight-emphasis-line: rgba(251, 191, 36, 0.75);
+    --highlight-pause-bg: rgba(45, 212, 191, 0.20);
+    --highlight-pause-ink: #5eead4;
+    --highlight-pause-line: rgba(45, 212, 191, 0.72);
+  }
+
+  :root[data-theme="nordic"] {
+    --studio-canvas: #eff3f8;
+    --studio-surface: #ffffff;
+    --studio-surface-muted: #e2e8f0;
+    --studio-border: #cbd5e1;
+    --studio-border-subtle: #e2e8f0;
+    --studio-ink: #0f172a;
+    --studio-ink-muted: #334155;
+    --studio-ink-subtle: #64748b;
+    --studio-accent: #4f46e5;
+    --studio-accent-hover: #4338ca;
+    --studio-accent-soft: #e0e7ff;
+    --studio-accent-ink: #312e81;
+    --highlight-emphasis-bg: rgba(245, 158, 11, 0.22);
+    --highlight-emphasis-ink: #92400e;
+    --highlight-emphasis-line: rgba(217, 119, 6, 0.7);
+    --highlight-pause-bg: rgba(79, 70, 229, 0.15);
+    --highlight-pause-ink: #3730a3;
+    --highlight-pause-line: rgba(79, 70, 229, 0.65);
+  }
+
+  html[lang="en"] {
+    font-family: "Plus Jakarta Sans", "Vazirmatn", system-ui, -apple-system, sans-serif;
+  }
+
+  .font-mono {
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--studio-canvas);
+    color: var(--studio-ink);
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    transition: background-color 180ms ease, color 180ms ease;
+  }
+}
+
+.studio-canvas {
+  background-color: var(--studio-canvas);
+  color: var(--studio-ink);
+}
+
+.studio-surface {
+  background-color: var(--studio-surface);
+  border-color: var(--studio-border);
+}
+
+.studio-surface-muted {
+  background-color: var(--studio-surface-muted);
+}
+
+.studio-border {
+  border-color: var(--studio-border);
+}
+
+.studio-border-subtle {
+  border-color: var(--studio-border-subtle);
+}
+
+.studio-ink {
+  color: var(--studio-ink);
+}
+
+.studio-ink-muted {
+  color: var(--studio-ink-muted);
+}
+
+.studio-ink-subtle {
+  color: var(--studio-ink-subtle);
+}
+
+.studio-accent-bg {
+  background-color: var(--studio-accent);
+  color: #ffffff;
+}
+
+.studio-accent-bg:hover:not(:disabled) {
+  background-color: var(--studio-accent-hover);
+}
+
+.studio-accent-text {
+  color: var(--studio-accent);
+}
+
+.studio-accent-soft {
+  background-color: var(--studio-accent-soft);
+  color: var(--studio-accent-ink);
+  border-color: var(--studio-accent);
+}
+
+.script-sync-box {
+  font-family: inherit;
+  font-size: 1rem;
+  line-height: 1.7;
+  letter-spacing: 0;
+  word-spacing: 0;
+  scrollbar-width: thin;
+}
+
+.script-sync-backdrop {
+  scrollbar-color: transparent transparent;
+}
+
+.studio-mark-emphasis {
+  background-color: var(--highlight-emphasis-bg);
+  color: var(--highlight-emphasis-ink);
+  border-radius: 0.2rem;
+  box-shadow: inset 0 -2px 0 0 var(--highlight-emphasis-line);
+}
+
+.studio-mark-pause {
+  background-color: var(--highlight-pause-bg);
+  color: var(--highlight-pause-ink);
+  border-radius: 0.2rem;
+  box-shadow: inset 0 -2px 0 0 var(--highlight-pause-line);
+}
+
+.studio-swatch-emphasis {
+  background-color: var(--highlight-emphasis-line);
+}
+
+.studio-swatch-pause {
+  background-color: var(--highlight-pause-line);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

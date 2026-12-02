@@ -1,0 +1,72 @@
+{
+  "tool_name": "ابزار تبدیل متن به نریشن دوزبانه (فارسی و انگلیسی)",
+  "overview": "این ابزار در دو نسخه طراحی شده است: ۱) نسخه پایتون با صدای عصبی (Neural) باکیفیت و قابلیت دانلود فایل MP3 که از صداهای فارسی Dilara و Farid و صداهای متعدد انگلیسی پشتیبانی می‌کند[[1](https://www.google.com/url?sa=E&q=https%3A%2F%2Fvertexaisearch.cloud.google.com%2Fgrounding-api-redirect%2FAUZIYQGMSvHc4XgaLXdSfxjmQaiUkD31f2cmjYG18a4PJ0G1oOA6L20_KN30v4PPWSh5p2Ejr0FbwvwOjqMQlN2HxTGMd1wOWiTlzfVtniUqhiGNilWhEbTYMR2bdMtzW6JQB7pl0zhIOONdOpY%3D)]. ۲) نسخه تحت وب (HTML/JS) بدون نیاز به نصب که از موتور گفتاری مرورگر (Web Speech API) استفاده می‌کند.",
+  "recommended_voices": {
+    "persian_neural": [
+      {
+        "id": "fa-IR-DilaraNeural",
+        "name": "دلارا (Dilara)",
+        "gender": "زن",
+        "language": "fa-IR",
+        "source_note": "صدای عصبی فارسی مایکروسافت[[1](https://www.google.com/url?sa=E&q=https%3A%2F%2Fvertexaisearch.cloud.google.com%2Fgrounding-api-redirect%2FAUZIYQGMSvHc4XgaLXdSfxjmQaiUkD31f2cmjYG18a4PJ0G1oOA6L20_KN30v4PPWSh5p2Ejr0FbwvwOjqMQlN2HxTGMd1wOWiTlzfVtniUqhiGNilWhEbTYMR2bdMtzW6JQB7pl0zhIOONdOpY%3D)]"
+      },
+      {
+        "id": "fa-IR-FaridNeural",
+        "name": "فرید (Farid)",
+        "gender": "مرد",
+        "language": "fa-IR",
+        "source_note": "صدای عصبی فارسی مایکروسافت[[2](https://www.google.com/url?sa=E&q=https%3A%2F%2Fvertexaisearch.cloud.google.com%2Fgrounding-api-redirect%2FAUZIYQFV8U5dNK3qGcosIBEqLK30TaZmon6G6MsmSp8MIoSbBqn5xxJwtv4Jc1kU3ja72QLQyBnDOe_XCocnxARbeBKRAa5wS25nq0FekdooK_o2_9IsuxbR1EzomfqutpnOdSbvLopzsG88ihNkKSw1Szxtvd1xKDvC)]"
+      }
+    ],
+    "english_neural": [
+      {
+        "id": "en-US-AriaNeural",
+        "name": "Aria",
+        "gender": "Female",
+        "language": "en-US"
+      },
+      {
+        "id": "en-US-JennyNeural",
+        "name": "Jenny",
+        "gender": "Female",
+        "language": "en-US"
+      },
+      {
+        "id": "en-US-GuyNeural",
+        "name": "Guy",
+        "gender": "Male",
+        "language": "en-US"
+      },
+      {
+        "id": "en-GB-SoniaNeural",
+        "name": "Sonia",
+        "gender": "Female",
+        "language": "en-GB"
+      },
+      {
+        "id": "en-GB-RyanNeural",
+        "name": "Ryan",
+        "gender": "Male",
+        "language": "en-GB"
+      }
+    ]
+  },
+  "implementations": {
+    "python_neural_tts_app": {
+      "description": "نسخه پیشنهادی با صدای طبیعی و باکیفیت برای فارسی و انگلیسی همراه با رابط کاربری گرافیکی، تنظیم سرعت و زیر و بم صدا، و امکان دانلود فایل MP3[[1](https://www.google.com/url?sa=E&q=https%3A%2F%2Fvertexaisearch.cloud.google.com%2Fgrounding-api-redirect%2FAUZIYQGMSvHc4XgaLXdSfxjmQaiUkD31f2cmjYG18a4PJ0G1oOA6L20_KN30v4PPWSh5p2Ejr0FbwvwOjqMQlN2HxTGMd1wOWiTlzfVtniUqhiGNilWhEbTYMR2bdMtzW6JQB7pl0zhIOONdOpY%3D)].",
+      "requirements": [
+        "edge-tts",
+        "gradio"
+      ],
+      "install_command": "pip install edge-tts gradio",
+      "run_command": "python app.py",
+      "filename": "app.py",
+      "code": "import tempfile\nimport edge_tts\nimport gradio as gr\n\nVOICES = {\n    \"فارسی - دلارا (زن)\": \"fa-IR-DilaraNeural\",\n    \"فارسی - فرید (مرد)\": \"fa-IR-FaridNeural\",\n    \"انگلیسی (آمریکا) - Aria (زن)\": \"en-US-AriaNeural\",\n    \"انگلیسی (آمریکا) - Jenny (زن)\": \"en-US-JennyNeural\",\n    \"انگلیسی (آمریکا) - Guy (مرد)\": \"en-US-GuyNeural\",\n    \"انگلیسی (بریتانیا) - Sonia (زن)\": \"en-GB-SoniaNeural\",\n    \"انگلیسی (بریتانیا) - Ryan (مرد)\": \"en-GB-RyanNeural\"\n}\n\nasync def synthesize_speech(text, voice_label, rate, pitch):\n    if not text or not text.strip():\n        return None\n    voice = VOICES[voice_label]\n    rate_str = f\"{rate:+d}%\"\n    pitch_str = f\"{pitch:+d}Hz\"\n    communicate = edge_tts.Communicate(text=text, voice=voice, rate=rate_str, pitch=pitch_str)\n    tmp_file = tempfile.NamedTemporaryFile(delete=False, suffix=\".mp3\")\n    tmp_file.close()\n    await communicate.save(tmp_file.name)\n    return tmp_file.name\n\nwith gr.Blocks(title=\"تبدیل متن به نریشن (فارسی و انگلیسی)\") as demo:\n    gr.Markdown(\"## ابزار تبدیل متن به نریشن دوزبانه (فارسی و انگلیسی)\")\n    text_input = gr.Textbox(\n        label=\"متن خود را وارد کنید\",\n        lines=6,\n        placeholder=\"متن فارسی یا انگلیسی را اینجا بنویسید...\"\n    )\n    with gr.Row():\n        voice_dropdown = gr.Dropdown(\n            choices=list(VOICES.keys()),\n            value=\"فارسی - دلارا (زن)\",\n            label=\"انتخاب گوینده و زبان\"\n        )\n        rate_slider = gr.Slider(minimum=-50, maximum=50, value=0, step=5, label=\"سرعت خواندن (درصد)\")\n        pitch_slider = gr.Slider(minimum=-30, maximum=30, value=0, step=5, label=\"زیر و بم صدا (Hz)\")\n    submit_btn = gr.Button(\"تولید نریشن\", variant=\"primary\")\n    audio_output = gr.Audio(label=\"خروجی صوتی (قابل پخش و دانلود)\", type=\"filepath\")\n    submit_btn.click(\n        fn=synthesize_speech,\n        inputs=[text_input, voice_dropdown, rate_slider, pitch_slider],\n        outputs=audio_output\n    )\n\nif __name__ == \"__main__\":\n    demo.launch()"
+    },
+    "browser_web_app": {
+      "description": "فایل HTML مستقل که مستقیماً در مرورگر باز می‌شود و صداهای نصب‌شده روی سیستم‌عامل یا مرورگر را برای فارسی و انگلیسی نمایش می‌دهد. توجه: اگر سیستم‌عامل شما بسته صدای فارسی نداشته باشد، نسخه پایتون را استفاده کنید.",
+      "filename": "index.html",
+      "code": "<!DOCTYPE html>\n<html lang=\"fa\" dir=\"rtl\">\n<head>\n  <meta charset=\"UTF-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n  <title>تبدیل متن به نریشن دوزبانه</title>\n  <style>\n    body { font-family: Tahoma, Arial, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 24px; display: flex; justify-content: center; }\n    .card { background: #1e293b; border-radius: 14px; padding: 24px; max-width: 720px; width: 100%; box-shadow: 0 10px 30px rgba(0,0,0,0.4); }\n    h1 { font-size: 20px; margin-top: 0; color: #38bdf8; }\n    label { display: block; margin: 14px 0 6px; font-size: 14px; color: #cbd5e1; }\n    textarea, select, input[type=range] { width: 100%; box-sizing: border-box; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #f8fafc; padding: 10px; font-size: 14px; }\n    textarea { min-height: 140px; resize: vertical; line-height: 1.7; }\n    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }\n    .actions { display: flex; gap: 10px; margin-top: 18px; flex-wrap: wrap; }\n    button { border: none; border-radius: 8px; padding: 10px 18px; font-size: 14px; cursor: pointer; font-weight: bold; }\n    .play { background: #0284c7; color: #fff; }\n    .pause { background: #eab308; color: #0f172a; }\n    .stop { background: #dc2626; color: #fff; }\n    .notice { margin-top: 14px; font-size: 13px; color: #fbbf24; }\n  </style>\n</head>\n<body>\n  <div class=\"card\">\n    <h1>تبدیل متن به نریشن (فارسی و انگلیسی)</h1>\n    <label for=\"langSelect\">فیلتر زبان</label>\n    <select id=\"langSelect\">\n      <option value=\"all\">همه زبان‌ها (فارسی و انگلیسی)</option>\n      <option value=\"fa\">فقط فارسی (Persian)</option>\n      <option value=\"en\">فقط انگلیسی (English)</option>\n    </select>\n\n    <label for=\"voiceSelect\">انتخاب صدا</label>\n    <select id=\"voiceSelect\"></select>\n\n    <label for=\"textInput\">متن نریشن</label>\n    <textarea id=\"textInput\" placeholder=\"متن فارسی یا انگلیسی خود را وارد کنید...\"></textarea>\n\n    <div class=\"row\">\n      <div>\n        <label for=\"rateRange\">سرعت خواندن: <span id=\"rateVal\">1.0</span></label>\n        <input id=\"rateRange\" type=\"range\" min=\"0.5\" max=\"2\" step=\"0.1\" value=\"1\">\n      </div>\n      <div>\n        <label for=\"pitchRange\">زیر و بم صدا: <span id=\"pitchVal\">1.0</span></label>\n        <input id=\"pitchRange\" type=\"range\" min=\"0.5\" max=\"2\" step=\"0.1\" value=\"1\">\n      </div>\n    </div>\n\n    <div class=\"actions\">\n      <button class=\"play\" id=\"playBtn\">پخش نریشن</button>\n      <button class=\"pause\" id=\"pauseBtn\">توقف موقت / ادامه</button>\n      <button class=\"stop\" id=\"stopBtn\">قطع صدا</button>\n    </div>\n    <div class=\"notice\" id=\"notice\"></div>\n  </div>\n\n  <script>\n    const langSelect = document.getElementById('langSelect');\n    const voiceSelect = document.getElementById('voiceSelect');\n    const textInput = document.getElementById('textInput');\n    const rateRange = document.getElementById('rateRange');\n    const pitchRange = document.getElementById('pitchRange');\n    const rateVal = document.getElementById('rateVal');\n    const pitchVal = document.getElementById('pitchVal');\n    const notice = document.getElementById('notice');\n    let allVoices = [];\n\n    function loadVoices() {\n      allVoices = speechSynthesis.getVoices().filter(v => v.lang.startsWith('fa') || v.lang.startsWith('en'));\n      renderVoices();\n    }\n\n    function renderVoices() {\n      const filter = langSelect.value;\n      const filtered = allVoices.filter(v => filter === 'all' || v.lang.startsWith(filter));\n      voiceSelect.innerHTML = '';\n      filtered.forEach(voice => {\n        const opt = document.createElement('option');\n        opt.value = voice.name;\n        opt.textContent = `${voice.name} (${voice.lang})`;\n        voiceSelect.appendChild(opt);\n      });\n      const hasPersian = allVoices.some(v => v.lang.startsWith('fa'));\n      notice.textContent = hasPersian ? '' : 'توجه: مرورگر یا سیستم‌عامل شما صدای فارسی محلی ندارد؛ برای صدای فارسی باکیفیت از نسخه پایتون استفاده کنید.';\n    }\n\n    langSelect.addEventListener('change', () => {\n      textInput.dir = langSelect.value === 'en' ? 'ltr' : 'rtl';\n      renderVoices();\n    });\n    rateRange.addEventListener('input', () => { rateVal.textContent = rateRange.value; });\n    pitchRange.addEventListener('input', () => { pitchVal.textContent = pitchRange.value; });\n\n    document.getElementById('playBtn').addEventListener('click', () => {\n      const text = textInput.value.trim();\n      if (!text) return;\n      speechSynthesis.cancel();\n      const utterance = new SpeechSynthesisUtterance(text);\n      const chosen = allVoices.find(v => v.name === voiceSelect.value);\n      if (chosen) {\n        utterance.voice = chosen;\n        utterance.lang = chosen.lang;\n      }\n      utterance.rate = parseFloat(rateRange.value);\n      utterance.pitch = parseFloat(pitchRange.value);\n      speechSynthesis.speak(utterance);\n    });\n\n    document.getElementById('pauseBtn').addEventListener('click', () => {\n      if (speechSynthesis.paused) speechSynthesis.resume();\n      else if (speechSynthesis.speaking) speechSynthesis.pause();\n    });\n\n    document.getElementById('stopBtn').addEventListener('click', () => {\n      speechSynthesis.cancel();\n    });\n\n    speechSynthesis.onvoiceschanged = loadVoices;\n    loadVoices();\n  </script>\n</body>\n</html>"
+    }
+  }
+}

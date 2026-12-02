@@ -1,0 +1,8 @@
+{
+  "name": "آوا استودیو | Avaa Narration Studio",
+  "description": "ابزار تبدیل متن به نریشن دوزبانه (فارسی و انگلیسی) با انتخاب صداهای متنوع، تنظیم لحن و سرعت، و دانلود خروجی صوتی.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
