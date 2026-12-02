@@ -4,6 +4,7 @@ import { AI } from './ai/engine.js';
 import { WebLLMEngine } from './ai/webllm.js';
 import { TTS, Recorder } from './tts.js';
 import { Exporter } from './exporter.js';
+import * as Cloud from './cloud.js';
 import { el, toast, modal, closeModal, confirmBox, fa, fmtBytes, fmtDuration, fmtDate, wordCount, estimateSeconds, drawWave, splitSentences } from './ui.js';
 
 const state = {
@@ -81,7 +82,10 @@ async function renderProjects() {
       el('h1', {}, 'پروژه‌های نریشن'),
       el('p', {}, 'هر پروژه یک اثر نریشن است: اسکریپت، صحنه‌ها، صدا و خروجی.'),
     ]),
-    el('button', { class: 'btn primary big', onclick: () => openProjectModal() }, '+ پروژه جدید'),
+    el('div', { class: 'row wrap' }, [
+      el('button', { class: 'btn ghost big cloud-pull', onclick: () => openCloudModal() }, 'دریافت از ابر'),
+      el('button', { class: 'btn primary big', onclick: () => openProjectModal() }, '+ پروژه جدید'),
+    ]),
   ]);
   const box = el('div', { class: 'grid projects' });
   if (!projects.length) {
@@ -105,6 +109,7 @@ async function renderProjects() {
       ]),
       el('div', { class: 'p-foot' }, [
         el('span', {}, fmtDate(p.updatedAt)),
+        el('button', { class: 'btn sm ghost cloud-save', onclick: () => cloudPush(p) }, 'ذخیرهٔ ابری'),
         el('button', { class: 'btn sm ghost', style: { marginInlineStart: 'auto' }, onclick: () => openProject(p.id) }, 'ادامه کار'),
       ]),
       el('button', { class: 'del', title: 'حذف پروژه', onclick: async (e) => {
@@ -178,6 +183,80 @@ function openProjectModal(existing = null) {
 const inp = (val, ph) => el('input', { type: 'text', value: val || '', placeholder: ph || '' });
 function field(label, ctrl, req = false) {
   return el('div', { class: 'field' }, [el('label', {}, [label + ' ', req ? el('span', { class: 'req' }, '*') : null]), ctrl]);
+}
+
+// ---------- همگام‌سازی ابری (اختیاری؛ متن‌ها روی Turso) ----------
+async function cloudPush(p) {
+  try {
+    const scenes = await DB.getScenes(p.id);
+    const r = await Cloud.pushProject(p, scenes);
+    toast(`«${r.project.title}» روی ابر ذخیره شد (${fa(r.scenes)} صحنه)`, 'ok');
+  } catch (e) {
+    if (e.status === 401) toast('کلید همگام‌سازی لازم است — از «تنظیمات» واردش کنید', 'warn');
+    else toast('ذخیرهٔ ابری ناموفق: ' + e.message, 'err');
+  }
+}
+
+async function cloudRestore(id, onDone) {
+  try {
+    const r = await Cloud.pullProject(id);
+    toast(`«${r.project.name}» بازیابی شد (${fa(r.scenes)} صحنه)`, 'ok');
+    if (onDone) onDone();
+  } catch (e) {
+    toast('بازیابی ناموفق: ' + (e.status === 401 ? 'کلید همگام‌سازی نادرست است' : e.message), 'err');
+  }
+}
+
+async function openCloudModal() {
+  const list = el('div', {}, [el('div', { class: 'hint' }, 'در حال دریافت فهرست ابر…')]);
+  modal({
+    title: 'پروژه‌های روی ابر (Turso)',
+    sub: 'بازیابی متن پروژه‌ها روی این دستگاه؛ ضبط‌های صوتی فقط محلی می‌مانند.',
+    body: list,
+    actions: [el('button', { class: 'btn primary', onclick: closeModal }, 'بستن')],
+  });
+  let j;
+  try {
+    j = await Cloud.listProjects();
+  } catch (e) {
+    list.replaceChildren(el('div', { class: 'warn-box' }, e.status === 401
+      ? 'کلید همگام‌سازی لازم است — از «تنظیمات» واردش کنید.'
+      : 'دریافت فهرست ناموفق: ' + e.message));
+    return;
+  }
+  if (!j.projects.length) {
+    list.replaceChildren(el('div', { class: 'hint' }, 'روی ابر هنوز پروژه‌ای نیست — با دکمهٔ «ذخیرهٔ ابری» روی هر پروژه شروع کنید.'));
+    return;
+  }
+  const row = (cp) => el('div', { class: 'card tight cloud-row', style: { marginBottom: '10px' } }, [
+    el('div', { class: 'row wrap' }, [
+      el('strong', {}, cp.title),
+      el('span', { class: 'style-chip' }, cp.style || '—'),
+      el('span', { class: 'muted' }, `${fa(cp.scene_count || 0)} صحنه · ${fmtDate(cp.updated_at ? new Date(cp.updated_at).getTime() : Date.now())}`),
+    ]),
+    el('div', { class: 'row wrap', style: { marginTop: '8px' } }, [
+      el('button', { class: 'btn sm primary cloud-restore', onclick: async (e) => {
+        const btn = e.currentTarget;
+        btn.disabled = true;
+        await cloudRestore(cp.id, renderProjects);
+        btn.disabled = false;
+      } }, 'بازیابی'),
+      el('button', { class: 'btn sm danger cloud-delete', onclick: async (e) => {
+        const btn = e.currentTarget;
+        if (!(await confirmBox('حذف از ابر', `«${cp.title}» از پایگاه‌دادهٔ ابر حذف می‌شود (نسخهٔ محلی می‌ماند).`))) return;
+        btn.disabled = true;
+        try {
+          await Cloud.deleteProject(cp.id);
+          toast('از ابر حذف شد', 'ok');
+          openCloudModal(); // باز-render فهرست
+        } catch (err) {
+          toast('حذف ناموفق: ' + (err.status === 401 ? 'کلید همگام‌سازی نادرست است' : err.message), 'err');
+          btn.disabled = false;
+        }
+      } }, 'حذف از ابر'),
+    ]),
+  ]);
+  list.replaceChildren(...j.projects.map(row));
 }
 
 async function openProject(id) {
@@ -719,7 +798,7 @@ async function mergeWav(blobs, gapSec = 0.4) {
 }
 
 // ---------- تنظیمات ----------
-function openSettings() {
+async function openSettings() {
   const body = el('div', {});
   const llmOk = WebLLMEngine.available();
 
@@ -767,6 +846,19 @@ function openSettings() {
     prog, progTxt,
   ]);
 
+  const keyInput = el('input', { type: 'password', value: await Cloud.getSyncKey(), placeholder: 'کلید همگام‌سازی ابر', dir: 'ltr', style: { minWidth: '220px' } });
+  const cloudStat = el('div', { class: 'hint' }, 'بررسی اتصال ابر…');
+  Cloud.health().then((h) => { cloudStat.textContent = 'اتصال ابر سالم — جدول‌ها: ' + (h.tables || []).join('، '); }).catch(() => { cloudStat.textContent = 'اتصال ابر در دسترس نیست؛ برنامه آفلاین کار می‌کند.'; });
+  const cloudCard = el('div', { class: 'card tight', style: { marginTop: '14px' } }, [
+    el('h2', {}, 'همگام‌سازی ابری (اختیاری)'),
+    el('div', { class: 'hint' }, 'متن پروژه‌ها و صحنه‌ها روی پایگاه‌داده Turso ذخیره/بازیابی می‌شود؛ ضبط‌های صوتی همیشه روی همین دستگاه می‌مانند. کلید همگام‌سازی را از مدیر استقرار بگیرید.'),
+    el('div', { class: 'row wrap', style: { marginTop: '8px' } }, [
+      keyInput,
+      el('button', { class: 'btn primary', onclick: async () => { await Cloud.setSyncKey(keyInput.value); toast('کلید همگام‌سازی ذخیره شد', 'ok'); } }, 'ذخیرهٔ کلید'),
+    ]),
+    cloudStat,
+  ]);
+
   const btnWipe = el('button', { class: 'btn danger', onclick: async () => {
     if (!(await confirmBox('پاک‌سازی کامل', 'همه‌ی پروژه‌ها، صحنه‌ها و ضبط‌ها برای همیشه حذف می‌شوند. مطمئنید؟', 'پاک کن'))) return;
     const names = ['projects', 'scenes', 'recordings'];
@@ -776,10 +868,10 @@ function openSettings() {
     setTimeout(() => location.reload(), 900);
   } }, 'پاک‌سازی کامل داده‌ها');
   const dataCard = el('div', { class: 'card tight', style: { marginTop: '14px' } }, [
-    el('h2', {}, 'داده‌ها'), el('div', { class: 'hint' }, 'همه‌ی داده‌ها فقط روی همین دستگاه (IndexedDB) ذخیره می‌شوند.'), btnWipe,
+    el('h2', {}, 'داده‌ها'), el('div', { class: 'hint' }, 'پیش‌فرض همه‌چیز محلی است (IndexedDB). همگام‌سازی ابری اختیاری است و فقط متن‌ها را منتقل می‌کند.'), btnWipe,
   ]);
 
-  body.append(aiCard, dataCard);
+  body.append(aiCard, cloudCard, dataCard);
   modal({ title: 'تنظیمات آوا', sub: 'موتور AI، مدل و داده‌ها', body, actions: [el('button', { class: 'btn primary', onclick: closeModal }, 'بستن')] });
 }
 $('#btnSettings').addEventListener('click', openSettings);

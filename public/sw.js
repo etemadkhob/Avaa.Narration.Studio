@@ -1,10 +1,11 @@
 // sw.js — سرویس‌ورکر آوا: کش آفلاین پوسته‌ی برنامه (نسخه‌گذاری‌شده)
-const CACHE = 'avaa-shell-v1.0.1';
+const CACHE = 'avaa-shell-v1.0.2';
 const CORE = [
   './',
   './index.html',
   './css/styles.css',
   './js/app.js',
+  './js/cloud.js',
   './js/db.js',
   './js/ui.js',
   './js/tts.js',

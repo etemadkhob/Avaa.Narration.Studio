@@ -22,6 +22,7 @@
   - `GH_TOKEN` — انتشار در گیت‌هاب
   - `CF_API_TOKEN` — استقرار در کلودفلر (دسترسی Pages:Edit)
   - `TURSO_URL` و `TURSO_TOKEN` — دسترسی به پایگاه‌داده
+  - `SYNC_KEY` — کلید همگام‌سازی سمت کلاینت (در تنظیمات برنامه وارد می‌شود)
 
 ## گام‌های استقرار
 
@@ -33,6 +34,7 @@ python3 scripts/turso_init.py
 export CLOUDFLARE_API_TOKEN=... CLOUDFLARE_ACCOUNT_ID=...
 npx wrangler pages secret put TURSO_DATABASE_URL --project-name avaa-narration-studio
 npx wrangler pages secret put TURSO_AUTH_TOKEN --project-name avaa-narration-studio
+npx wrangler pages secret put SYNC_KEY --project-name avaa-narration-studio
 
 # ۳) انتشار
 cd repo-avaa
@@ -45,15 +47,21 @@ npx wrangler pages deploy public --project-name avaa-narration-studio --branch m
 
 | مسیر | روش | توضیح |
 | --- | --- | --- |
-| `/api/health` | GET | سلامت اتصال + فهرست جدول‌ها |
-| `/api/projects` | GET | فهرست ۱۰۰ پروژهٔ آخر |
-| `/api/projects` | POST | ایجاد پروژه با `{title, description?, style?}` |
+| `/api/health` | GET | سلامت اتصال + فهرست جدول‌ها (بدون کلید) |
+| `/api/projects` | GET | فهرست ۱۰۰ پروژهٔ آخر با تعداد صحنه |
+| `/api/projects` | POST | درج/به‌روزرسانی کامل پروژه + صحنه‌ها (upsert با شناسهٔ محلی) |
+| `/api/projects/:id` | GET | جزئیات پروژه + صحنه‌ها |
+| `/api/projects/:id` | DELETE | حذف کامل پروژه (takes → scenes → projects) |
+
+وقتی `SYNC_KEY` تنظیم شده باشد، همهٔ مسیرهای `/api/projects*` سرآیند `X-Sync-Key` می‌خواهند؛ فقط `/api/health` باز است.
 
 ## اسکیمای پایگاه‌داده
 
-- `projects(id, title, description, style, created_at, updated_at)`
-- `scenes(id, project_id, title, narration_text, position, status, created_at, updated_at)`
+- `projects(id, title, description, style, topic, audience, minutes, created_at, updated_at)`
+- `scenes(id, project_id, title, narration_text, notes, position, status, created_at, updated_at)`
 - `takes(id, scene_id, duration_sec, size_bytes, mime, created_at)`
+
+ارتقای پایگاه‌های قدیمی با `python3 scripts/turso_init.py` انجام می‌شود (ALTER TABLE با تحمل «ستون تکراری»).
 
 ## به‌روزرسانی سایت
 

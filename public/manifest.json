@@ -1,7 +1,7 @@
 {
   "name": "avaa-narration-studio",
   "title": "آوا — استودیوی نریشن | Avaa Narration Studio",
-  "version": "1.0.0",
+  "version": "1.0.2",
   "date": "2026-12-02",
   "generator": "build-studio contract v1",
   "files": [
@@ -19,6 +19,7 @@
     "js/ai/offline.js",
     "js/ai/webllm.js",
     "js/app.js",
+    "js/cloud.js",
     "js/db.js",
     "js/exporter.js",
     "js/tts.js",
@@ -29,7 +30,7 @@
     "start-windows.bat",
     "sw.js"
   ],
-  "fileCount": 23,
+  "fileCount": 24,
   "excludes": [
     "هیچ‌کدام — هرست صفر"
   ],
