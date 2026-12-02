@@ -1,6 +1,6 @@
 // مدیریت یک پروژهٔ ابری
 // مسیرها: GET /api/projects/:id (جزئیات + صحنه‌ها) — DELETE /api/projects/:id (حذف کامل)
-import { pipeline, rowsOf, requireSyncKey, jsonOk, jsonErr, cellOf } from '../../_lib.js';
+import { pipeline, rowsOf, requireSyncKey, jsonOk, jsonErr, cellOf } from '../_lib.js';
 
 export async function onRequestGet({ env, request, params }) {
   const guard = requireSyncKey(env, request);

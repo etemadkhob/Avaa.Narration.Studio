@@ -1,7 +1,7 @@
 // مدیریت پروژه‌ها روی Turso
 // مسیرها: GET /api/projects (فهرست) — POST /api/projects (درج/به‌روزرسانی کامل پروژه + صحنه‌ها)
 // همهٔ درخواست‌ها وقتی SYNC_KEY تنظیم شده باشد، سرآیند X-Sync-Key می‌خواهند.
-import { pipeline, rowsOf, requireSyncKey, jsonOk, jsonErr, cellOf } from '../_lib.js';
+import { pipeline, rowsOf, requireSyncKey, jsonOk, jsonErr, cellOf } from './_lib.js';
 
 const ID_RE = /^[A-Za-z0-9_-]{1,64}$/;
 
